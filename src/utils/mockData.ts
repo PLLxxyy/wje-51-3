@@ -20,6 +20,14 @@ const TOPICS = [
   ['你觉得我穿这件衣服好看吗', '好看，特别适合你', '真的吗？会不会太花哨', '不会，很有气质', '那我买了', '买！'],
   ['今天下雨了', '是啊，出门记得带伞', '你带了吗', '带了，下班我接你', '好的，等你', '嗯嗯'],
   ['早安', '早安，今天醒得好早', '想你了就醒了', '嘴真甜', '哈哈，实话实说'],
+  ['假期想去旅行', '想去哪里旅行？', '云南旅行怎么样？', '好呀，我也想去旅行很久了', '那我们规划一下旅行路线'],
+  ['这家美食太好吃了', '什么美食？', '火锅呀，这家美食店超火', '周末去试试美食', '好，一起去吃美食'],
+  ['最近新出的电影看了吗', '什么电影？', '那个悬疑电影超好看', '我也喜欢看电影', '晚上一起去看电影吧'],
+  ['今天去运动了吗', '去了，运动了一小时', '什么运动？', '跑步，运动完感觉超棒', '我也该多运动运动了'],
+  ['这家咖啡真不错', '什么咖啡？', '拿铁，这家咖啡店超有氛围', '下午一起去喝咖啡', '好呀，聊聊最近的事'],
+  ['买了新书', '什么书？', '一本关于旅行的书', '我也喜欢看书', '看完借你看'],
+  ['周末去野餐', '好主意，准备什么食物？', '三明治、水果、饮料', '太完美了', '期待周末的野餐'],
+  ['学了一道新菜', '什么菜？', '红烧肉', '厉害呀', '周末做给你尝尝'],
 ];
 
 export const generateMockMessages = (year: number = 2024): Message[] => {
@@ -62,6 +70,12 @@ export const generateMockMessages = (year: number = 2024): Message[] => {
       messageCount = Math.floor(messageCount * 1.3);
     }
     
+    const isTravelDay = (month === 2 && date.getDate() >= 10 && date.getDate() <= 20) ||
+                       (month === 5 && date.getDate() >= 15 && date.getDate() <= 25) ||
+                       (month === 8 && date.getDate() >= 1 && date.getDate() <= 10);
+    const isFoodMonth = month === 0 || month === 3 || month === 6 || month === 9;
+    const isMovieDay = date.getDate() === 1 || date.getDate() === 15;
+    
     for (let i = 0; i < messageCount; i++) {
       const hour = Math.floor(Math.random() * 16) + 8;
       const minute = Math.floor(Math.random() * 60);
@@ -70,8 +84,20 @@ export const generateMockMessages = (year: number = 2024): Message[] => {
       const msgDate = new Date(date);
       msgDate.setHours(hour, minute, second);
       
-      const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-      const topicIndex = i % topic.length;
+      let topicIndex = i % 5;
+      let topic: string[];
+      
+      if (isTravelDay && Math.random() < 0.4) {
+        topic = TOPICS[15];
+      } else if (isFoodMonth && Math.random() < 0.3) {
+        topic = TOPICS[16];
+      } else if (isMovieDay && Math.random() < 0.35) {
+        topic = TOPICS[17];
+      } else {
+        topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+      }
+      
+      topicIndex = i % topic.length;
       const senderIndex = (topicIndex + Math.floor(Math.random() * 2)) % 2;
       
       let content = topic[topicIndex % topic.length];

@@ -16,6 +16,13 @@ interface HoverInfo {
   matchCount?: number;
 }
 
+const formatDateKey = (date: Date): string => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
 const ClimateGrid = () => {
   const { currentTheme } = useTheme();
   const navigate = useNavigate();
@@ -84,13 +91,6 @@ const ClimateGrid = () => {
 
     return { weeks, monthLabels };
   }, [chatData, year]);
-
-  const formatDateKey = (date: Date): string => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  };
 
   const getLevel = (count: number): number => {
     if (!statistics) return 0;

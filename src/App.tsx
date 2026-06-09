@@ -6,6 +6,7 @@ import Import from '@/pages/Import';
 import Climate from '@/pages/Climate';
 import WordCloudPage from '@/pages/WordCloudPage';
 import Summary from '@/pages/Summary';
+import '@/utils/verifySearch';
 
 function App() {
   const { currentTheme } = useTheme();

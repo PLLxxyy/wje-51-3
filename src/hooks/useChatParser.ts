@@ -13,6 +13,7 @@ export const useChatParser = () => {
   const setStatistics = useChatStore(state => state.setStatistics);
   const setWordCloudData = useChatStore(state => state.setWordCloudData);
   const setLoading = useChatStore(state => state.setLoading);
+  const clearSearch = useChatStore(state => state.clearSearch);
 
   const parseText = useCallback(async (text: string, format: ParserType = 'auto'): Promise<boolean> => {
     setIsLoading(true);
@@ -35,6 +36,7 @@ export const useChatParser = () => {
       const statistics = calculateStatistics(chatData);
       const wordCloudData = calculateWordCloud(chatData);
       
+      clearSearch();
       setChatData(chatData);
       setStatistics(statistics);
       setWordCloudData(wordCloudData);
@@ -47,7 +49,7 @@ export const useChatParser = () => {
       setIsLoading(false);
       setLoading(false);
     }
-  }, [setChatData, setStatistics, setWordCloudData, setLoading]);
+  }, [setChatData, setStatistics, setWordCloudData, setLoading, clearSearch]);
 
   const loadMockData = useCallback(async (): Promise<boolean> => {
     setIsLoading(true);
@@ -61,6 +63,7 @@ export const useChatParser = () => {
       const statistics = calculateStatistics(chatData);
       const wordCloudData = calculateWordCloud(chatData);
       
+      clearSearch();
       setChatData(chatData);
       setStatistics(statistics);
       setWordCloudData(wordCloudData);
@@ -74,7 +77,7 @@ export const useChatParser = () => {
       setIsLoading(false);
       setLoading(false);
     }
-  }, [setChatData, setStatistics, setWordCloudData, setLoading]);
+  }, [setChatData, setStatistics, setWordCloudData, setLoading, clearSearch]);
 
   const parseFile = useCallback(async (file: File, format: ParserType = 'auto'): Promise<boolean> => {
     try {
