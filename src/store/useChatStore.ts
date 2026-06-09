@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { ChatData, Statistics, WordItem, Theme } from '@/types';
+import { ChatData, Statistics, WordItem, Theme, SearchResult } from '@/types';
 import { themes, getThemeById } from '@/utils/themes';
 
 interface ChatState {
@@ -10,6 +10,9 @@ interface ChatState {
   currentTheme: Theme;
   selectedMonth: { year: number; month: number } | null;
   isLoading: boolean;
+  searchKeyword: string;
+  searchResult: SearchResult | null;
+  isSearching: boolean;
   
   setChatData: (data: ChatData) => void;
   setStatistics: (stats: Statistics) => void;
@@ -18,6 +21,10 @@ interface ChatState {
   selectMonth: (year: number, month: number) => void;
   setLoading: (loading: boolean) => void;
   clearData: () => void;
+  setSearchKeyword: (keyword: string) => void;
+  setSearchResult: (result: SearchResult | null) => void;
+  setIsSearching: (searching: boolean) => void;
+  clearSearch: () => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -29,6 +36,9 @@ export const useChatStore = create<ChatState>()(
       currentTheme: themes[0],
       selectedMonth: null,
       isLoading: false,
+      searchKeyword: '',
+      searchResult: null,
+      isSearching: false,
       
       setChatData: (data) => set({ chatData: data }),
       setStatistics: (stats) => set({ statistics: stats }),
@@ -40,8 +50,15 @@ export const useChatStore = create<ChatState>()(
         chatData: null, 
         statistics: null, 
         wordCloudData: [], 
-        selectedMonth: null 
+        selectedMonth: null,
+        searchKeyword: '',
+        searchResult: null,
+        isSearching: false,
       }),
+      setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
+      setSearchResult: (result) => set({ searchResult: result }),
+      setIsSearching: (searching) => set({ isSearching: searching }),
+      clearSearch: () => set({ searchKeyword: '', searchResult: null, isSearching: false }),
     }),
     {
       name: 'chat-visualizer-storage',

@@ -68,3 +68,17 @@ export interface Theme {
     shadow: string;
   };
 }
+
+export interface SearchResult {
+  matchingDates: string[];
+  matchingWords: string[];
+  matchingMonths: { year: number; month: number; count: number }[];
+  totalMatches: number;
+  matchedMessages: { id: string; content: string; date: string; timestamp: number }[];
+}
+
+export interface SearchState {
+  keyword: string;
+  searchResult: SearchResult | null;
+  isSearching: boolean;
+}

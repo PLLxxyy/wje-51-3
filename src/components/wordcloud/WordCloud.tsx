@@ -7,8 +7,15 @@ import { cn } from '@/lib/utils';
 const WordCloud = () => {
   const { currentTheme } = useTheme();
   const wordCloudData = useChatStore(state => state.wordCloudData);
+  const searchResult = useChatStore(state => state.searchResult);
+  const searchKeyword = useChatStore(state => state.searchKeyword);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const matchingWordsSet = useMemo(() => {
+    if (!searchResult?.matchingWords) return new Set<string>();
+    return new Set(searchResult.matchingWords);
+  }, [searchResult]);
 
   const colorPalette = useMemo(() => {
     return [
@@ -19,6 +26,8 @@ const WordCloud = () => {
       currentTheme.colors.levels[1],
     ];
   }, [currentTheme]);
+
+  const highlightColor = '#F59E0B';
 
   useEffect(() => {
     if (!canvasRef.current || wordCloudData.length === 0) return;
@@ -37,6 +46,8 @@ const WordCloud = () => {
     canvasRef.current.width = width;
     canvasRef.current.height = height;
 
+    const lowerKeyword = searchKeyword.toLowerCase();
+
     WordCloud2(canvasRef.current, {
       list,
       gridSize: Math.round(16 * (width / 1024)),
@@ -44,7 +55,13 @@ const WordCloud = () => {
         return Math.pow(size, 0.7) * (width / 600);
       },
       fontFamily: 'system-ui, -apple-system, sans-serif',
-      color: () => {
+      color: (word: string) => {
+        if (lowerKeyword && word.toLowerCase().includes(lowerKeyword)) {
+          return highlightColor;
+        }
+        if (matchingWordsSet.has(word)) {
+          return highlightColor;
+        }
         return colorPalette[Math.floor(Math.random() * colorPalette.length)];
       },
       rotateRatio: 0.3,
@@ -53,7 +70,7 @@ const WordCloud = () => {
       drawOutOfBound: false,
       shrinkToFit: true,
     });
-  }, [wordCloudData, currentTheme, colorPalette]);
+  }, [wordCloudData, currentTheme, colorPalette, searchKeyword, matchingWordsSet]);
 
   if (wordCloudData.length === 0) {
     return (

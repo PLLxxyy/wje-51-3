@@ -7,6 +7,7 @@ import MonthSelector from '@/components/summary/MonthSelector';
 import SummaryCard from '@/components/summary/SummaryCard';
 import ShareButton from '@/components/summary/ShareButton';
 import { getMonthName } from '@/utils/dateUtils';
+import SearchBox from '@/components/search/SearchBox';
 
 const Summary = () => {
   const { currentTheme } = useTheme();
@@ -70,6 +71,8 @@ const Summary = () => {
             选择月份，生成专属的聊天摘要卡片
           </p>
         </div>
+
+        <SearchBox />
 
         <MonthSelector 
           selectedYear={year}

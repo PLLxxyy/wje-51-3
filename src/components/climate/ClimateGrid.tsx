@@ -13,6 +13,7 @@ interface HoverInfo {
   dayStats: DayStats | undefined;
   isMostActive: boolean;
   isMostSilent: boolean;
+  matchCount?: number;
 }
 
 const ClimateGrid = () => {
@@ -20,8 +21,14 @@ const ClimateGrid = () => {
   const navigate = useNavigate();
   const chatData = useChatStore(state => state.chatData);
   const statistics = useChatStore(state => state.statistics);
+  const searchResult = useChatStore(state => state.searchResult);
+  const searchKeyword = useChatStore(state => state.searchKeyword);
   const selectMonth = useChatStore(state => state.selectMonth);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
+
+  const matchingDatesSet = searchResult?.matchingDates 
+    ? new Set(searchResult.matchingDates) 
+    : new Set<string>();
 
   const year = useMemo(() => {
     if (!chatData) return new Date().getFullYear();
@@ -125,6 +132,10 @@ const ClimateGrid = () => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const dateKey = formatDateKey(cell.date);
     
+    const matchCount = searchResult?.matchedMessages?.filter(
+      m => m.date === dateKey
+    ).length;
+    
     setHoverInfo({
       date: formatDateCN(cell.date),
       x: rect.left + rect.width / 2,
@@ -132,6 +143,7 @@ const ClimateGrid = () => {
       dayStats: cell.dayStats,
       isMostActive: statistics?.mostActiveDay.date === dateKey,
       isMostSilent: statistics?.mostSilentDay.date === dateKey,
+      matchCount,
     });
   };
 
@@ -241,6 +253,7 @@ const ClimateGrid = () => {
                     const level = getLevel(count);
                     const isMostActive = statistics.mostActiveDay.date === dateKey;
                     const isMostSilent = statistics.mostSilentDay.date === dateKey;
+                    const isMatching = matchingDatesSet.has(dateKey);
 
                     return (
                       <div
@@ -251,13 +264,17 @@ const ClimateGrid = () => {
                         className={cn(
                           "w-3 h-3 rounded-sm cursor-pointer transition-all duration-200",
                           "hover:scale-150 hover:z-10",
-                          (isMostActive || isMostSilent) && "ring-2 ring-offset-1"
+                          (isMostActive || isMostSilent || isMatching) && "ring-2 ring-offset-1"
                         )}
                         style={{
-                          backgroundColor: level === 0 
+                          backgroundColor: isMatching 
+                            ? '#F59E0B'
+                            : level === 0 
                             ? currentTheme.colors.bgSecondary
                             : currentTheme.colors.levels[level - 1],
-                          boxShadow: (isMostActive || isMostSilent) 
+                          boxShadow: isMatching
+                            ? `0 0 0 2px ${currentTheme.colors.cardBg}, 0 0 0 4px #F59E0B`
+                            : (isMostActive || isMostSilent) 
                             ? `0 0 0 2px ${currentTheme.colors.cardBg}, 0 0 0 4px ${isMostActive ? currentTheme.colors.accent : '#6B7280'}` 
                             : 'none'
                         }}
@@ -305,6 +322,25 @@ const ClimateGrid = () => {
               </span>
             </span>
           </div>
+          {searchResult && searchResult.totalMatches > 0 && (
+            <div className="flex items-center space-x-2">
+              <span 
+                className="w-4 h-4 rounded-full flex items-center justify-center text-xs"
+                style={{ backgroundColor: '#F59E0B20' }}
+              >
+                🔍
+              </span>
+              <span>
+                搜索匹配：
+                <span 
+                  className="font-bold ml-1"
+                  style={{ color: '#F59E0B' }}
+                >
+                  "{searchKeyword}" {searchResult.totalMatches} 条
+                </span>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -337,6 +373,14 @@ const ClimateGrid = () => {
                       </span> 条消息
                     </span>
                   </div>
+                  {hoverInfo.matchCount && hoverInfo.matchCount > 0 && (
+                    <div 
+                      className="text-xs mt-1 font-medium"
+                      style={{ color: '#F59E0B' }}
+                    >
+                      🔍 含"{searchKeyword}" {hoverInfo.matchCount} 条
+                    </div>
+                  )}
                   {hoverInfo.isMostActive && (
                     <div 
                       className="text-xs mt-1 font-medium"

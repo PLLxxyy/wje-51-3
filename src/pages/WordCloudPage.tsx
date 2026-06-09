@@ -4,6 +4,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useChatStore } from '@/store/useChatStore';
 import WordCloud from '@/components/wordcloud/WordCloud';
 import WordList from '@/components/wordcloud/WordList';
+import SearchBox from '@/components/search/SearchBox';
 
 const WordCloudPage = () => {
   const { currentTheme } = useTheme();
@@ -38,6 +39,8 @@ const WordCloudPage = () => {
             你们的聊天中出现了 {wordCloudData.length} 个不同的词
           </p>
         </div>
+
+        <SearchBox />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">

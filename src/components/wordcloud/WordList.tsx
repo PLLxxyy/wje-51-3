@@ -6,6 +6,13 @@ import { cn } from '@/lib/utils';
 const WordList = () => {
   const { currentTheme } = useTheme();
   const wordCloudData = useChatStore(state => state.wordCloudData);
+  const searchResult = useChatStore(state => state.searchResult);
+  const searchKeyword = useChatStore(state => state.searchKeyword);
+
+  const matchingWordsSet = useMemo(() => {
+    if (!searchResult?.matchingWords) return new Set<string>();
+    return new Set(searchResult.matchingWords);
+  }, [searchResult]);
 
   const topWords = useMemo(() => {
     return wordCloudData
@@ -16,6 +23,13 @@ const WordList = () => {
   const maxCount = useMemo(() => {
     return Math.max(...topWords.map(w => w.count), 1);
   }, [topWords]);
+
+  const isWordMatching = (word: string): boolean => {
+    if (!searchKeyword) return false;
+    const lowerWord = word.toLowerCase();
+    const lowerKeyword = searchKeyword.toLowerCase();
+    return lowerWord.includes(lowerKeyword) || matchingWordsSet.has(word);
+  };
 
   if (topWords.length === 0) {
     return (
@@ -44,56 +58,72 @@ const WordList = () => {
       </h3>
       
       <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
-        {topWords.map((item, index) => (
-          <div 
-            key={item.word}
-            className="flex items-center space-x-3 group"
-          >
+        {topWords.map((item, index) => {
+          const matching = isWordMatching(item.word);
+          return (
             <div 
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
-              style={{ 
-                backgroundColor: index < 3 
-                  ? currentTheme.colors.accent 
-                  : currentTheme.colors.bgSecondary,
-                color: index < 3 ? '#fff' : currentTheme.colors.textSecondary
-              }}
+              key={item.word}
+              className={cn(
+                "flex items-center space-x-3 group rounded-lg px-2 -mx-2 transition-colors",
+                matching && "bg-amber-50 dark:bg-amber-900/20"
+              )}
             >
-              {index + 1}
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-1">
-                <span 
-                  className="font-medium truncate"
-                  style={{ color: currentTheme.colors.text }}
-                >
-                  {item.word}
-                </span>
-                <span 
-                  className="text-sm font-bold ml-2 flex-shrink-0"
-                  style={{ color: currentTheme.colors.accent }}
-                >
-                  {item.count.toLocaleString()} 次
-                </span>
+              <div 
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+                style={{ 
+                  backgroundColor: matching 
+                    ? '#F59E0B'
+                    : index < 3 
+                    ? currentTheme.colors.accent 
+                    : currentTheme.colors.bgSecondary,
+                  color: matching || index < 3 ? '#fff' : currentTheme.colors.textSecondary
+                }}
+              >
+                {index + 1}
               </div>
               
-              <div 
-                className="h-2 rounded-full overflow-hidden"
-                style={{ backgroundColor: currentTheme.colors.bgSecondary }}
-              >
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <span 
+                    className={cn(
+                      "font-medium truncate",
+                      matching && "font-bold"
+                    )}
+                    style={{ 
+                      color: matching ? '#F59E0B' : currentTheme.colors.text 
+                    }}
+                  >
+                    {item.word}
+                    {matching && <span className="ml-1 text-xs">🔍</span>}
+                  </span>
+                  <span 
+                    className="text-sm font-bold ml-2 flex-shrink-0"
+                    style={{ color: matching ? '#F59E0B' : currentTheme.colors.accent }}
+                  >
+                    {item.count.toLocaleString()} 次
+                  </span>
+                </div>
+                
                 <div 
-                  className="h-full rounded-full transition-all duration-500 ease-out"
-                  style={{ 
-                    width: `${(item.count / maxCount) * 100}%`,
-                    backgroundColor: currentTheme.colors.levels[
-                      index < 5 ? 4 : index < 15 ? 3 : index < 25 ? 2 : 1
-                    ]
-                  }}
-                />
+                  className="h-2 rounded-full overflow-hidden"
+                  style={{ backgroundColor: currentTheme.colors.bgSecondary }}
+                >
+                  <div 
+                    className="h-full rounded-full transition-all duration-500 ease-out"
+                    style={{ 
+                      width: `${(item.count / maxCount) * 100}%`,
+                      backgroundColor: matching 
+                        ? '#F59E0B'
+                        : currentTheme.colors.levels[
+                          index < 5 ? 4 : index < 15 ? 3 : index < 25 ? 2 : 1
+                        ]
+                    }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

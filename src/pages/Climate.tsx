@@ -6,6 +6,7 @@ import ClimateGrid from '@/components/climate/ClimateGrid';
 import StatsPanel from '@/components/stats/StatsPanel';
 import HourChart from '@/components/stats/HourChart';
 import SenderPie from '@/components/stats/SenderPie';
+import SearchBox from '@/components/search/SearchBox';
 
 const Climate = () => {
   const { currentTheme } = useTheme();
@@ -40,6 +41,8 @@ const Climate = () => {
             ，共 {chatData.participants.join('、')} {chatData.participants.length} 人
           </p>
         </div>
+
+        <SearchBox />
 
         <StatsPanel />
         
